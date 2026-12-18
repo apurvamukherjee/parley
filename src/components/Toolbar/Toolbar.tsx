@@ -1,5 +1,6 @@
 import { useRef, type RefObject } from 'react'
 import styles from './Toolbar.module.css'
+import { FILE_ACCEPT } from '../../lib/accept.ts'
 
 const PATHS = {
   import: 'M10 3v9m0 0L6.5 8.5M10 12l3.5-3.5M4 13v2.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V13',
@@ -96,7 +97,7 @@ function FilePicker({ pickRef, onFiles }: { pickRef: RefObject<HTMLInputElement 
       ref={pickRef}
       type="file"
       multiple
-      accept=".jsonl,.ndjson,.json,.txt"
+      accept={FILE_ACCEPT}
       hidden
       onChange={(e) => {
         const files = [...(e.currentTarget.files ?? [])]
