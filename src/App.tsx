@@ -19,6 +19,7 @@ type Theme = 'dark' | 'light'
 type Notice = { title: string; body: string; error?: boolean }
 
 const BATCH = 2000
+const EXAMPLE_URL = '/examples/example-chats.jsonl'
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`
 
@@ -209,6 +210,16 @@ export function App() {
     }
   }
 
+  const loadExample = async () => {
+    try {
+      const res = await fetch(EXAMPLE_URL)
+      if (!res.ok) throw new Error(`Couldn’t load the example (HTTP ${res.status})`)
+      await importFiles([new File([await res.blob()], EXAMPLE_URL.split('/').pop() ?? 'example.jsonl')])
+    } catch (e) {
+      fail(e)
+    }
+  }
+
   const replaceWith = (files: File[]) => {
     if (!byId.current.size) return void importFiles(files, 'replace')
     setConfirm({
@@ -341,7 +352,7 @@ export function App() {
             {!booted ? (
               <p className={styles.quiet}>Opening saved messages…</p>
             ) : byContact.size === 0 ? (
-              <DropZone onFiles={(files) => void importFiles(files)} />
+              <DropZone onFiles={(files) => void importFiles(files)} onExample={() => void loadExample()} />
             ) : current ? (
               <Thread
                 key={current}

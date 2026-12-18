@@ -67,7 +67,7 @@ The **More** menu holds everything else: add files, replace the archive with new
 
 ## First run and small screens
 
-With nothing loaded, the whole pane is a drop zone. On a phone the sidebar stacks above the thread.
+With nothing loaded, the whole pane is a drop zone, and **try an example** loads a short made-up archive ([`public/examples/example-chats.jsonl`](public/examples/example-chats.jsonl)) so you can look around first. On a phone the sidebar stacks above the thread.
 
 <table>
   <tr>
@@ -84,6 +84,7 @@ With nothing loaded, the whole pane is a drop zone. On a phone the sidebar stack
 - **Search** across everything, grouped by conversation, with jump-to-message.
 - **Filter** by date range and contact.
 - **Edit in place**, marked and revertible.
+- **Example archive** one click away on the empty screen.
 - **Drafts** per contact. The composer only saves; it never sends.
 - **Export** the current view or the whole archive as `.jsonl`, with edits applied.
 - **Refresh** reloads what's saved, and **Delete all data** clears it after you confirm.
