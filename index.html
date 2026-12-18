@@ -2,11 +2,332 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Parley</title>
+    <meta name="description" content="Parley turns .jsonl chat exports into a fast, searchable messenger. Everything stays in your browser." />
+    <meta name="application-name" content="Parley" />
+    <meta name="apple-mobile-web-app-title" content="Parley" />
+    <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f4f8" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Parley" />
+    <meta property="og:title" content="Parley: read chat exports like a messenger" />
+    <meta property="og:description" content="Drop .jsonl chat exports and browse them as threads. Search, edit and export 100k messages, all on your device." />
+    <meta property="og:url" content="https://jsonl-reader-gamma.vercel.app/" />
+    <meta property="og:image" content="https://jsonl-reader-gamma.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Parley logo beside a chat thread in a macOS-style window" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Parley: read chat exports like a messenger" />
+    <meta name="twitter:description" content="Drop .jsonl chat exports and browse them as threads. Everything stays on your device." />
+    <meta name="twitter:image" content="https://jsonl-reader-gamma.vercel.app/og.png" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chats</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script>
+      // Before first paint, so neither the preloader nor the app flashes the wrong theme.
+      document.documentElement.dataset.theme = localStorage.getItem('cv.theme') === 'light' ? 'light' : 'dark'
+    </script>
+    <style>
+      @font-face {
+        font-family: 'Bricolage Grotesque';
+        src: url('/fonts/bricolage-grotesque.woff2') format('woff2');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+
+      #preloader {
+        --pl-bg: #0a0d18;
+        --pl-glow-a: #3b2a78;
+        --pl-glow-b: #0b4a6e;
+        --pl-ink: rgb(255 255 255 / 0.92);
+        --pl-dim: rgb(235 235 245 / 0.45);
+        --pl-track: rgb(255 255 255 / 0.1);
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--pl-bg);
+        font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        transition:
+          opacity 0.55s ease,
+          filter 0.55s ease,
+          transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      [data-theme='light'] #preloader {
+        --pl-bg: #eef1f8;
+        --pl-glow-a: #c4d3ff;
+        --pl-glow-b: #ffd2e5;
+        --pl-ink: rgb(0 0 0 / 0.86);
+        --pl-dim: rgb(60 60 67 / 0.5);
+        --pl-track: rgb(0 0 0 / 0.08);
+      }
+
+      #preloader::before,
+      #preloader::after {
+        content: '';
+        position: absolute;
+        width: 70vmax;
+        height: 70vmax;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.7;
+        animation: pl-drift 9s ease-in-out infinite alternate;
+      }
+
+      #preloader::before {
+        top: -30vmax;
+        left: -20vmax;
+        background: radial-gradient(closest-side, var(--pl-glow-a), transparent);
+      }
+
+      #preloader::after {
+        bottom: -35vmax;
+        right: -25vmax;
+        background: radial-gradient(closest-side, var(--pl-glow-b), transparent);
+        animation-delay: -4.5s;
+      }
+
+      #preloader.done {
+        opacity: 0;
+        filter: blur(12px);
+        transform: scale(1.06);
+        pointer-events: none;
+      }
+
+      .pl-stage {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 18px;
+      }
+
+      .pl-emblem {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        display: grid;
+        place-items: center;
+      }
+
+      .pl-orbit {
+        position: absolute;
+        color: var(--pl-ink);
+        inset: 0;
+        animation:
+          pl-fade 0.6s ease 0.5s both,
+          pl-spin 2.4s linear infinite;
+      }
+
+      .pl-mark {
+        width: 76px;
+        height: 76px;
+        overflow: visible;
+        filter: drop-shadow(0 14px 28px rgb(10 92 255 / 0.45));
+      }
+
+      .pl-tile {
+        transform-origin: 32px 32px;
+        animation: pl-tile 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+
+      .pl-bubble {
+        transform-origin: 21px 48px;
+        animation: pl-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+      }
+
+      .pl-lines path {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation:
+          pl-draw 0.42s cubic-bezier(0.6, 0, 0.2, 1) forwards,
+          pl-type 1.6s ease-in-out infinite;
+      }
+
+      .pl-lines path:nth-child(1) {
+        animation-delay: 0.72s, 1.6s;
+      }
+
+      .pl-lines path:nth-child(2) {
+        animation-delay: 0.84s, 1.75s;
+      }
+
+      .pl-lines path:nth-child(3) {
+        animation-delay: 0.96s, 1.9s;
+      }
+
+      .pl-word {
+        display: flex;
+        font-size: 30px;
+        font-weight: 650;
+        letter-spacing: -0.03em;
+        color: var(--pl-ink);
+      }
+
+      .pl-word span {
+        display: inline-block;
+        animation: pl-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: calc(0.55s + var(--i) * 55ms);
+      }
+
+      .pl-status {
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        animation: pl-fade 0.6s ease 1s both;
+      }
+
+      .pl-bar {
+        width: 128px;
+        height: 2px;
+        border-radius: 2px;
+        overflow: hidden;
+        background: var(--pl-track);
+      }
+
+      .pl-bar i {
+        display: block;
+        width: 40%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, transparent, #4aa8ff, transparent);
+        animation: pl-scan 1.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+
+      .pl-caption {
+        font: 500 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--pl-dim);
+      }
+
+      @keyframes pl-tile {
+        from {
+          transform: scale(0.35) rotate(-14deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes pl-pop {
+        from {
+          transform: scale(0);
+        }
+      }
+
+      @keyframes pl-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      @keyframes pl-type {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      @keyframes pl-rise {
+        from {
+          transform: translateY(16px);
+          opacity: 0;
+          filter: blur(5px);
+        }
+      }
+
+      @keyframes pl-fade {
+        from {
+          opacity: 0;
+        }
+      }
+
+      @keyframes pl-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes pl-scan {
+        from {
+          transform: translateX(-110%);
+        }
+        to {
+          transform: translateX(260%);
+        }
+      }
+
+      @keyframes pl-drift {
+        to {
+          transform: translate(8vmax, 6vmax) scale(1.15);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #preloader *,
+        #preloader::before,
+        #preloader::after {
+          animation: none !important;
+        }
+
+        .pl-lines path {
+          stroke-dashoffset: 0;
+        }
+      }
+    </style>
   </head>
   <body>
+    <div id="preloader" aria-hidden="true">
+      <div class="pl-stage">
+        <div class="pl-emblem">
+          <svg class="pl-orbit" viewBox="0 0 132 132" fill="none">
+            <defs>
+              <linearGradient id="pl-comet" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4aa8ff" stop-opacity="0" />
+                <stop offset="1" stop-color="#4aa8ff" />
+              </linearGradient>
+            </defs>
+            <circle cx="66" cy="66" r="62" stroke="currentColor" stroke-opacity="0.08" />
+            <circle cx="66" cy="66" r="62" stroke="url(#pl-comet)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="60 330" />
+          </svg>
+          <svg class="pl-mark" viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="pl-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4aa8ff" />
+                <stop offset="1" stop-color="#0a5cff" />
+              </linearGradient>
+              <linearGradient id="pl-sheen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+                <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g class="pl-tile">
+              <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#pl-bg)" />
+              <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#pl-sheen)" />
+            </g>
+            <path class="pl-bubble" d="M24 17h16a10 10 0 0 1 10 10v6a10 10 0 0 1-10 10H28l-7 5v-5.6A10 10 0 0 1 14 33v-6a10 10 0 0 1 10-10Z" fill="#fff" />
+            <g class="pl-lines" stroke="#0a6cff" stroke-width="3" stroke-linecap="round" fill="none">
+              <path pathLength="1" d="M21.5 25.5h19" />
+              <path pathLength="1" d="M21.5 30h21" />
+              <path pathLength="1" d="M21.5 34.5h12" />
+            </g>
+          </svg>
+        </div>
+        <div class="pl-word"><span style="--i: 0">P</span><span style="--i: 1">a</span><span style="--i: 2">r</span><span style="--i: 3">l</span><span style="--i: 4">e</span><span style="--i: 5">y</span></div>
+        <div class="pl-status">
+          <span class="pl-bar"><i></i></span>
+          <span class="pl-caption">Opening your archive</span>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

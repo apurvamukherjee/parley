@@ -4,6 +4,14 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
+  animation: thread-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes thread-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 .empty {
@@ -208,6 +216,7 @@
 }
 
 .pill {
+  animation: pill-in 0.3s cubic-bezier(0.34, 1.4, 0.64, 1);
   position: absolute;
   bottom: 14px;
   left: 50%;
@@ -229,6 +238,7 @@
 }
 
 .draft {
+  transition: border-color 0.2s ease;
   flex: 1;
   min-height: 32px;
   max-height: 160px;
@@ -241,6 +251,11 @@
   field-sizing: content;
 }
 
+.draft:focus-visible {
+  border-color: var(--accent);
+  box-shadow: none;
+}
+
 .draft::placeholder {
   color: var(--tertiary);
 }
@@ -250,6 +265,13 @@
   font-size: 11px;
   color: var(--tertiary);
   white-space: nowrap;
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
 }
 
 @media (max-width: 640px) {

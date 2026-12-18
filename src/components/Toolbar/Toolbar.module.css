@@ -18,8 +18,11 @@
 }
 
 .title {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  animation: title-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -118,8 +121,111 @@
   color: var(--label);
 }
 
+.tool {
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    scale 0.12s ease;
+}
+
 .tool:active:not(:disabled) {
   background: var(--fill-hover);
+  scale: 0.9;
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-width: 220px;
+  padding: 5px;
+  border: none;
+  border-radius: 10px;
+  background: var(--popover);
+  color: var(--label);
+  backdrop-filter: blur(30px) saturate(1.8);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  box-shadow: var(--pop-shadow);
+  transform-origin: top right;
+}
+
+.menu:popover-open {
+  animation: menu-in 0.16s ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 -4px;
+  }
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  font-size: 13px;
+  text-align: left;
+}
+
+.menuItem svg {
+  color: var(--secondary);
+}
+
+.menuItem:hover:not(:disabled),
+.menuItem:focus-visible {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.menuItem:hover:not(:disabled) svg,
+.menuItem:focus-visible svg,
+.menuItem:hover:not(:disabled) .menuHint {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.menuItem:disabled {
+  opacity: 0.35;
+}
+
+.menuHint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--tertiary);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.danger svg {
+  color: currentColor;
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--danger);
+}
+
+.menuSep {
+  height: 0.5px;
+  margin: 4px 9px;
+  border: none;
+  background: var(--separator);
 }
 
 .tool:disabled {

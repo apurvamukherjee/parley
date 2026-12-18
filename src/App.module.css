@@ -40,9 +40,33 @@
 .titlebar {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: 52px;
   padding: 0 20px;
   flex: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--secondary);
+  user-select: none;
+}
+
+:global(.app-in) .window {
+  animation: window-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes window-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
 }
 
 .searchRow {
@@ -111,7 +135,8 @@
 }
 
 .sheetTitle {
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 650;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -119,6 +144,7 @@
 }
 
 .counter {
+  font-family: var(--mono);
   font-size: 22px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -156,6 +182,16 @@
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   box-shadow: inset 0 0 0 3px var(--accent);
   pointer-events: none;
+}
+
+.dropTarget {
+  animation: drop-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes drop-pulse {
+  50% {
+    box-shadow: inset 0 0 0 6px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
 }
 
 .dropLabel {
@@ -198,7 +234,8 @@
 }
 
 .noticeTitle {
-  font-weight: 600;
+  font-family: var(--display);
+  font-weight: 650;
 }
 
 .noticeError .noticeTitle {

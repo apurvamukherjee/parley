@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import styles from './App.module.css'
+import { ConfirmDialog, type Confirm } from './components/ConfirmDialog/ConfirmDialog'
 import { DropZone } from './components/DropZone/DropZone'
 import { SearchResults } from './components/SearchResults/SearchResults'
 import { Sidebar, type Contact } from './components/Sidebar/Sidebar'
@@ -8,7 +9,8 @@ import { SearchField, Toolbar, TrafficLights } from './components/Toolbar/Toolba
 import * as db from './lib/db.ts'
 import { rangeBounds } from './lib/format.ts'
 import { lineChunks, parseLine, toJsonl } from './lib/parse.ts'
-import { groupByContact, inRange } from './lib/rows.ts'
+import { dismissPreloader } from './lib/preloader.ts'
+import { byTime, groupByContact, inRange } from './lib/rows.ts'
 import { search } from './lib/search.ts'
 import type { Msg } from './lib/types.ts'
 
@@ -18,6 +20,16 @@ type Notice = { title: string; body: string; error?: boolean }
 
 const BATCH = 2000
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`
+
+function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/x-ndjson' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name.replace(/[\\/:*?"<>|]/g, '_')
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 export function App() {
   const byId = useRef(new Map<string, Msg>())
@@ -36,6 +48,7 @@ export function App() {
   const [contactFilter, setContactFilter] = useState('')
   const [focus, setFocus] = useState<Focus | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [confirm, setConfirm] = useState<Confirm | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: errText(e), error: true })
 
@@ -50,21 +63,29 @@ export function App() {
     localStorage.setItem('cv.theme', theme)
   }, [theme])
 
+  const reload = async () => {
+    const saved = await db.loadAll()
+    byId.current = new Map(saved.messages.map((m) => [m.id, m]))
+    setByContact(groupByContact(byId.current.values()))
+    setOverrides(saved.overrides)
+    setDrafts(saved.drafts)
+    return saved.messages.length
+  }
+
   useEffect(() => {
-    db.loadAll().then(
-      (saved) => {
-        for (const m of saved.messages) byId.current.set(m.id, m)
-        setByContact(groupByContact(byId.current.values()))
-        setOverrides(saved.overrides)
-        setDrafts(saved.drafts)
-        setBooted(true)
-      },
+    reload().then(
+      () => setBooted(true),
       (e: unknown) => {
         setNotice({ title: 'Couldn’t open saved messages', body: errText(e), error: true })
         setBooted(true)
       },
     )
+    // reload only touches refs and state setters, so running it once on mount is correct.
   }, [])
+
+  useEffect(() => {
+    if (booted) dismissPreloader()
+  }, [booted])
 
   const [lo, hi] = useMemo(() => rangeBounds(from, to), [from, to])
 
@@ -123,13 +144,26 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [contacts, current])
 
-  const importFiles = async (files: File[]) => {
+  const resetState = () => {
+    byId.current = new Map()
+    setByContact(new Map())
+    setOverrides(new Map())
+    setDrafts(new Map())
+  }
+
+  /** "merge" adds to what's saved (duplicates collapse onto the same id); "replace" starts from empty. */
+  const importFiles = async (files: File[], mode: 'merge' | 'replace' = 'merge') => {
     if (!files.length || progress) return
     const p: Progress = { file: '', lines: 0, skipped: 0 }
     const fresh: Msg[] = []
+    let failed = false
     setNotice(null)
     setProgress({ ...p })
     try {
+      if (mode === 'replace') {
+        await db.clearAll()
+        resetState()
+      }
       for (const file of files) {
         p.file = file.name
         let batch: Msg[] = []
@@ -141,7 +175,7 @@ export function App() {
         for await (const lines of lineChunks(file.stream())) {
           for (const line of lines) {
             p.lines++
-            const m = parseLine(line)
+            const m = parseLine(line, p.lines)
             if (m) batch.push(m)
             else p.skipped++
           }
@@ -150,21 +184,57 @@ export function App() {
         }
         await flush()
       }
-      setNotice({
-        title: 'Import finished',
-        body:
-          `${p.lines.toLocaleString()} lines from ${files.length} ${files.length === 1 ? 'file' : 'files'}` +
-          (p.skipped ? `. ${p.skipped.toLocaleString()} invalid lines were skipped.` : '.'),
-      })
     } catch (e) {
+      failed = true
       fail(e)
     } finally {
       // Whatever reached IndexedDB before a failure is still shown.
-      for (const m of fresh) byId.current.set(m.id, m)
+      let added = 0
+      for (const m of fresh) {
+        if (!byId.current.has(m.id)) added++
+        byId.current.set(m.id, m)
+      }
       setByContact(groupByContact(byId.current.values()))
       setProgress(null)
+      if (!failed) {
+        const dupes = fresh.length - added
+        setNotice({
+          title: mode === 'replace' ? 'Replaced with new files' : 'Import finished',
+          body:
+            `${plural(added, 'new message')} from ${plural(files.length, 'file')}, sorted by date and time.` +
+            (dupes ? ` ${plural(dupes, 'duplicate')} already here.` : '') +
+            (p.skipped ? ` ${plural(p.skipped, 'invalid line')} skipped.` : ''),
+        })
+      }
     }
   }
+
+  const replaceWith = (files: File[]) => {
+    if (!byId.current.size) return void importFiles(files, 'replace')
+    setConfirm({
+      title: 'Replace all conversations?',
+      body: `This deletes ${plural(byId.current.size, 'message')}, your edits and drafts from this browser, then imports ${plural(files.length, 'file')}.`,
+      action: 'Replace',
+      destructive: true,
+      onConfirm: () => void importFiles(files, 'replace'),
+    })
+  }
+
+  const deleteAll = () =>
+    setConfirm({
+      title: 'Delete all data?',
+      body: `This removes ${plural(byId.current.size, 'message')}, your edits and drafts from this browser. Your original files aren’t touched.`,
+      action: 'Delete',
+      destructive: true,
+      onConfirm: () =>
+        void db.clearAll().then(() => {
+          resetState()
+          setNotice({ title: 'All data deleted', body: 'Drop files to start again.' })
+        }, fail),
+    })
+
+  const refresh = () =>
+    void reload().then((n) => setNotice({ title: 'Refreshed', body: `${plural(n, 'message')} loaded from this browser.` }), fail)
 
   const saveEdit = (m: Msg, text: string) => {
     const value = text === m.text ? null : text
@@ -183,14 +253,19 @@ export function App() {
   }
 
   const exportView = () => {
-    if (!current) return
-    const url = URL.createObjectURL(new Blob([toJsonl(thread, overrides)], { type: 'application/x-ndjson' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${current.replace(/[\\/:*?"<>|]/g, '_')}${from || to ? `_${from || 'start'}_${to || 'end'}` : ''}.jsonl`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    if (current) download(`${current}${from || to ? `_${from || 'start'}_${to || 'end'}` : ''}.jsonl`, toJsonl(thread, overrides))
   }
+
+  const exportAll = () =>
+    download(`parley-archive-${new Date().toISOString().slice(0, 10)}.jsonl`, toJsonl([...byId.current.values()].sort(byTime), overrides))
+
+  useEffect(() => {
+    document.title = progress
+      ? `Importing ${progress.lines.toLocaleString()} lines · Parley`
+      : current
+        ? `${current} · Parley`
+        : 'Parley'
+  }, [progress, current])
 
   const onDragOver = (e: DragEvent) => {
     if (!e.dataTransfer.types.includes('Files')) return
@@ -214,6 +289,10 @@ export function App() {
         <aside className={styles.sidebar}>
           <div className={styles.titlebar}>
             <TrafficLights zoomed={zoomed} onZoom={() => setZoomed((z) => !z)} />
+            <span className={styles.brand}>
+              <img src="/favicon.svg" alt="" width={16} height={16} />
+              Parley
+            </span>
           </div>
           <div className={styles.searchRow}>
             <SearchField searchRef={searchRef} query={query} onQuery={setQuery} />
@@ -239,7 +318,7 @@ export function App() {
         </aside>
         <section className={styles.content}>
           <Toolbar
-            title={current ?? 'Chats'}
+            title={current ?? 'Parley'}
             subtitle={current ? `${thread.length.toLocaleString()} ${thread.length === 1 ? 'message' : 'messages'}` : ''}
             from={from}
             to={to}
@@ -249,8 +328,12 @@ export function App() {
             }}
             contactFilter={contactFilter}
             onContactFilter={setContactFilter}
-            onImport={(files) => void importFiles(files)}
-            onExport={current && thread.length ? exportView : null}
+            onAddFiles={(files) => void importFiles(files)}
+            onReplaceFiles={replaceWith}
+            onRefresh={refresh}
+            onExportView={current && thread.length ? exportView : null}
+            onExportAll={byContact.size ? exportAll : null}
+            onDeleteAll={byContact.size ? deleteAll : null}
             theme={theme}
             onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
           />
@@ -292,6 +375,7 @@ export function App() {
           </div>
         )}
       </div>
+      {confirm && <ConfirmDialog confirm={confirm} onClose={() => setConfirm(null)} />}
       {notice && (
         <div className={`${styles.notice} ${notice.error ? styles.noticeError : ''}`} role={notice.error ? 'alert' : 'status'}>
           <div className={styles.noticeText}>

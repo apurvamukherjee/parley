@@ -42,6 +42,9 @@ export function inRange(msgs: readonly Msg[], lo: number, hi: number): readonly 
   return msgs.slice(lowerBound(msgs, lo), lowerBound(msgs, hi))
 }
 
+/** Date and time first; messages sharing a timestamp keep their order from the file. */
+export const byTime = (a: Msg, b: Msg) => a.ts - b.ts || a.seq - b.seq
+
 export function groupByContact(msgs: Iterable<Msg>): Map<string, Msg[]> {
   const out = new Map<string, Msg[]>()
   for (const m of msgs) {
@@ -49,6 +52,6 @@ export function groupByContact(msgs: Iterable<Msg>): Map<string, Msg[]> {
     if (list) list.push(m)
     else out.set(m.name, [m])
   }
-  for (const list of out.values()) list.sort((a, b) => a.ts - b.ts)
+  for (const list of out.values()) list.sort(byTime)
   return out
 }

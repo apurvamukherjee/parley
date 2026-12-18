@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { search } from './search.ts'
 import type { Msg } from './types.ts'
 
-const m = (id: string, name: string, text: string, ts: number): Msg => ({ id, name, mine: false, at: '', text, ts })
+const m = (id: string, name: string, text: string, ts: number): Msg => ({ id, name, mine: false, at: '', text, ts, seq: 0 })
 
 test('search matches edited text, contact names, newest first', () => {
   const contacts = [

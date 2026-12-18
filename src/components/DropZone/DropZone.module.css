@@ -6,6 +6,7 @@
 }
 
 .zone {
+  transition: border-color 0.2s ease;
   display: grid;
   justify-items: center;
   max-width: 440px;
@@ -16,15 +17,24 @@
   text-align: center;
 }
 
-.icon {
-  color: var(--tertiary);
-  margin-bottom: 14px;
+.logo {
+  margin-bottom: 16px;
+  filter: drop-shadow(0 10px 22px rgb(10 92 255 / 0.35));
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -5px;
+  }
 }
 
 .title {
   margin: 0 0 6px;
-  font-size: 15px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
 .sub {
@@ -47,6 +57,11 @@
   box-shadow: 0 0.5px 1px rgb(0 0 0 / 0.3), inset 0 0.5px 0 rgb(255 255 255 / 0.25);
 }
 
+.button {
+  transition: scale 0.12s ease;
+}
+
 .button:active {
+  scale: 0.96;
   filter: brightness(0.92);
 }

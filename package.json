@@ -1,7 +1,8 @@
 {
-  "name": "chats-viewer",
+  "name": "parley",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Read .jsonl chat exports like a messenger. Local-only, handles 100k messages.",
   "type": "module",
   "scripts": {
     "dev": "vite",

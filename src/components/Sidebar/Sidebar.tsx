@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { List, useListRef, type RowComponentProps } from 'react-window'
 import { fmtShort } from '../../lib/format.ts'
 import type { Msg, Overrides } from '../../lib/types.ts'
@@ -26,7 +26,7 @@ function ContactRow({ index, style, ariaAttributes, contacts, current, overrides
   const last = c.msgs[c.msgs.length - 1]
   const text = (overrides.get(last.id) ?? last.text).slice(0, 140)
   return (
-    <div style={style} {...ariaAttributes} className={styles.row}>
+    <div style={{ ...style, '--i': Math.min(index, 16) } as CSSProperties} {...ariaAttributes} className={styles.row}>
       <button
         className={styles.item}
         aria-current={c.name === current ? 'true' : undefined}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hashKey, lineChunks, parseLine, toJsonl } from './parse.ts'
+import { hashKey, lineChunks, parseAt, parseLine, toJsonl } from './parse.ts'
 
 test('parseLine validates shape and rejects junk', () => {
   const m = parseLine('{"name":"Ana","mine":false,"at":"2024-03-01T10:00:00Z","text":"hi"}')
@@ -13,8 +13,24 @@ test('parseLine validates shape and rejects junk', () => {
 })
 
 test('hash is stable and field-separated', () => {
-  assert.equal(hashKey('a', 'b', 'c'), hashKey('a', 'b', 'c'))
-  assert.notEqual(hashKey('ab', '', 'c'), hashKey('a', 'b', 'c'))
+  assert.equal(hashKey('a', 1, 'c'), hashKey('a', 1, 'c'))
+  assert.notEqual(hashKey('a1', 1, 'c'), hashKey('a', 11, 'c'))
+})
+
+test('same instant in different spellings dedupes; different times do not', () => {
+  const line = (at: string) => `{"name":"Ana","mine":false,"at":"${at}","text":"hi"}`
+  assert.equal(parseLine(line('2024-03-01T10:00:00Z'))?.id, parseLine(line('2024-03-01T12:00:00+02:00'))?.id)
+  assert.equal(parseLine(line('2024-03-01T10:00:00Z'))?.id, parseLine(line('2024-03-01T10:00:00.000Z'))?.id)
+  assert.notEqual(parseLine(line('2024-03-01T10:00:00Z'))?.id, parseLine(line('2024-03-01T10:00:01Z'))?.id)
+  assert.notEqual(parseLine(line('2024-03-01T10:00:00Z'))?.id, parseLine(line('2024-03-02T10:00:00Z'))?.id)
+})
+
+test('parseAt reads offset-less and date-only values as local time', () => {
+  assert.equal(parseAt('2024-03-01'), new Date(2024, 2, 1).getTime())
+  assert.equal(parseAt('2024-03-01 10:30'), new Date(2024, 2, 1, 10, 30).getTime())
+  assert.equal(parseAt('2024-03-01T10:30:15'), new Date(2024, 2, 1, 10, 30, 15).getTime())
+  assert.equal(parseAt('2024-03-01T10:30:00Z'), Date.UTC(2024, 2, 1, 10, 30))
+  assert.equal(parseAt('yesterday'), null)
 })
 
 test('lineChunks reassembles lines split across chunks, handles CRLF and no trailing newline', async () => {

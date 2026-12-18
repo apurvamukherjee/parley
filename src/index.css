@@ -26,6 +26,8 @@
   --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.4), 0 0 0 0.5px rgb(0 0 0 / 0.6);
   --focus: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
   color-scheme: dark;
+  --display: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Helvetica Neue', 'Segoe UI', sans-serif;
   font-size: 13px;
   line-height: 1.35;

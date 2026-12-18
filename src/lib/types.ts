@@ -5,6 +5,7 @@ export type Msg = {
   at: string
   text: string
   ts: number
+  seq: number
 }
 
 export type Overrides = ReadonlyMap<string, string>
