@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import styles from './DropZone.module.css'
 
-export function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
+export function DropZone({ onFiles, onExample }: { onFiles: (files: File[]) => void; onExample: () => void }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <div className={styles.wrap}>
@@ -13,6 +13,9 @@ export function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
         </p>
         <button className={styles.button} onClick={() => ref.current?.click()}>
           Choose Files…
+        </button>
+        <button className={styles.link} onClick={onExample}>
+          or try an example
         </button>
         <input
           ref={ref}

@@ -1,0 +1,45 @@
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T09:12:00+05:30","text":"Morning! Did you see the Lisbon fares dropped?"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-02T09:13:00+05:30","text":"No way, how much?"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T09:13:00+05:30","text":"Under 40k return if we go mid-September"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-02T09:15:00+05:30","text":"Okay that's actually tempting"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-02T09:15:00+05:30","text":"Send me the link"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T09:17:00+05:30","text":"https://www.google.com/travel/flights"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T09:18:00+05:30","text":"Search Kolkata to Lisbon, 14–24 Sep"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-02T21:40:00+05:30","text":"Checked with work, I can take that week off 🎉"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T21:41:00+05:30","text":"YESSS"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-02T21:41:00+05:30","text":"Booking tonight before it goes up again"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-05T18:02:00+05:30","text":"Booked! Confirmation's in your mail too"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-05T18:05:00+05:30","text":"Got it. Now we need somewhere to stay"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-05T18:06:00+05:30","text":"Alfama or Bairro Alto?"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-05T18:09:00+05:30","text":"Alfama. Quieter at night and the views are better"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-05T18:10:00+05:30","text":"Agreed. I'll make a shortlist"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-09T12:31:00+05:30","text":"Shortlist:\n1. Small flat near the castle, rooftop\n2. Guesthouse by the tram 28 stop\n3. The blue-tiled one we saw on Instagram"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-09T12:40:00+05:30","text":"3 obviously"}
+{"name":"Mira Sen","mine":true,"at":"2025-06-09T12:40:00+05:30","text":"But check if it has AC, September can still be hot"}
+{"name":"Mira Sen","mine":false,"at":"2025-06-09T12:52:00+05:30","text":"It does. Booked 🙌"}
+{"name":"Dev Team","mine":false,"at":"2025-07-21T10:00:00+05:30","text":"Standup notes are in the doc. Release is Thursday."}
+{"name":"Dev Team","mine":true,"at":"2025-07-21T10:02:00+05:30","text":"The import fix is merged, just waiting on QA"}
+{"name":"Dev Team","mine":false,"at":"2025-07-21T10:05:00+05:30","text":"Nice. Can you also look at the date filter bug?"}
+{"name":"Dev Team","mine":true,"at":"2025-07-21T10:06:00+05:30","text":"On it after lunch"}
+{"name":"Dev Team","mine":true,"at":"2025-07-21T15:48:00+05:30","text":"Found it: dates without a time zone were read as UTC.\nFixed so they're read as local time now."}
+{"name":"Dev Team","mine":false,"at":"2025-07-21T15:50:00+05:30","text":"Perfect, ship it"}
+{"name":"Dev Team","mine":false,"at":"2025-07-24T17:30:00+05:30","text":"Release is out. Thanks everyone 🚀"}
+{"name":"Dev Team","mine":true,"at":"2025-07-24T17:31:00+05:30","text":"🎉"}
+{"name":"Maa","mine":false,"at":"2025-08-15T08:10:00+05:30","text":"Happy Independence Day beta 🇮🇳"}
+{"name":"Maa","mine":true,"at":"2025-08-15T08:30:00+05:30","text":"Happy Independence Day Maa!"}
+{"name":"Maa","mine":false,"at":"2025-08-15T08:31:00+05:30","text":"Are you eating properly?"}
+{"name":"Maa","mine":true,"at":"2025-08-15T08:31:00+05:30","text":"Yes Maa 😄"}
+{"name":"Maa","mine":false,"at":"2025-08-15T08:32:00+05:30","text":"Send a photo of your lunch then"}
+{"name":"Maa","mine":true,"at":"2025-08-15T13:20:00+05:30","text":"Dal, rice, aloo bhaja. Happy?"}
+{"name":"Maa","mine":false,"at":"2025-08-15T13:22:00+05:30","text":"Very happy. Call me in the evening"}
+{"name":"Maa","mine":true,"at":"2025-08-15T19:45:00+05:30","text":"Calling in 10"}
+{"name":"Mira Sen","mine":true,"at":"2025-09-13T23:05:00+05:30","text":"Packed?"}
+{"name":"Mira Sen","mine":false,"at":"2025-09-13T23:06:00+05:30","text":"Half packed. Which is basically packed"}
+{"name":"Mira Sen","mine":true,"at":"2025-09-13T23:06:00+05:30","text":"Cab at 4:30, don't be late 😅"}
+{"name":"Mira Sen","mine":false,"at":"2025-09-14T04:34:00+05:30","text":"Downstairs"}
+{"name":"Kabir","mine":false,"at":"2025-09-28T20:14:00+05:30","text":"Football on Sunday?"}
+{"name":"Kabir","mine":true,"at":"2025-09-28T20:20:00+05:30","text":"Can't this week, still jet-lagged from Lisbon"}
+{"name":"Kabir","mine":false,"at":"2025-09-28T20:21:00+05:30","text":"How was it??"}
+{"name":"Kabir","mine":true,"at":"2025-09-28T20:25:00+05:30","text":"Unreal. Ate pastéis de nata every single day"}
+{"name":"Kabir","mine":true,"at":"2025-09-28T20:25:00+05:30","text":"Will show you photos next week"}
+{"name":"Kabir","mine":false,"at":"2025-09-28T20:26:00+05:30","text":"Deal. Next Sunday then 👍"}
