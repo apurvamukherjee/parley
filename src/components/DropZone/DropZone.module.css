@@ -6,30 +6,47 @@
 }
 
 .zone {
-  max-width: 520px;
+  display: grid;
+  justify-items: center;
+  max-width: 440px;
   width: 100%;
-  padding: 48px 32px;
-  border: 2px dashed var(--border);
-  border-radius: 16px;
+  padding: 40px 32px 36px;
+  border: 2px dashed var(--field-border);
+  border-radius: 14px;
   text-align: center;
-  background: var(--panel);
+}
+
+.icon {
+  color: var(--tertiary);
+  margin-bottom: 14px;
 }
 
 .title {
-  font-size: 18px;
+  margin: 0 0 6px;
+  font-size: 15px;
   font-weight: 600;
-  margin: 0 0 8px;
 }
 
 .sub {
-  color: var(--muted);
-  margin: 0 0 20px;
+  margin: 0 0 18px;
+  color: var(--secondary);
+}
+
+.sub code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 12px;
 }
 
 .button {
+  padding: 4px 14px;
+  border: none;
+  border-radius: 6px;
   background: var(--accent);
   color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 18px;
+  font-size: 13px;
+  box-shadow: 0 0.5px 1px rgb(0 0 0 / 0.3), inset 0 0.5px 0 rgb(255 255 255 / 0.25);
+}
+
+.button:active {
+  filter: brightness(0.92);
 }

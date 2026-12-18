@@ -11,11 +11,11 @@ const b = msg('Ana', false, '2024-03-01T12:01:00Z')
 const c = msg('Ana', true, '2024-03-01T12:02:00Z')
 const d = msg('Ana', true, '2024-03-02T12:00:00Z')
 
-test('buildRows inserts day separators and marks run starts', () => {
+test('buildRows inserts day separators and marks run starts and ends', () => {
   const rows = buildRows([a, b, c, d])
   assert.deepEqual(
-    rows.map((r) => (r.kind === 'day' ? 'day' : r.first ? 'first' : 'cont')),
-    ['day', 'first', 'cont', 'first', 'day', 'first'],
+    rows.map((r) => (r.kind === 'day' ? 'day' : `${r.first ? 'F' : '-'}${r.last ? 'L' : '-'}`)),
+    ['day', 'F-', '-L', 'FL', 'day', 'FL'],
   )
 })
 

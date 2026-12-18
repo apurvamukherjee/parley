@@ -1,0 +1,161 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px 8px 20px;
+  border-bottom: 0.5px solid var(--separator);
+  background: var(--window);
+  user-select: none;
+  flex-wrap: wrap;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 120px;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--secondary);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 6px 0 8px;
+  border-radius: 7px;
+  background: var(--fill);
+  color: var(--secondary);
+}
+
+.field:focus-within {
+  box-shadow: var(--focus);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--label);
+  font-size: 13px;
+}
+
+.field input:focus-visible {
+  box-shadow: none;
+}
+
+.field input::placeholder {
+  color: var(--tertiary);
+}
+
+.compact {
+  width: 170px;
+}
+
+.dates input {
+  flex: none;
+  width: 108px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dates input::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+  margin-left: 0;
+}
+
+.dash {
+  color: var(--tertiary);
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--tertiary);
+}
+
+.clear:hover {
+  color: var(--secondary);
+}
+
+.buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--secondary);
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--fill);
+  color: var(--label);
+}
+
+.tool:active:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+.tool:disabled {
+  opacity: 0.35;
+}
+
+.lights {
+  display: flex;
+  gap: 8px;
+}
+
+.lights > * {
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2);
+}
+
+.close {
+  background: #ff5f57;
+}
+
+.minimize {
+  background: #febc2e;
+}
+
+.zoom {
+  background: #28c840;
+}
+
+.zoom:hover {
+  filter: brightness(0.9);
+}
+
+.zoom:focus-visible {
+  box-shadow: var(--focus);
+}

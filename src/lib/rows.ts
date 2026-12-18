@@ -1,15 +1,14 @@
 import { dayKey } from './format.ts'
 import type { Msg } from './types.ts'
 
-export type Row =
-  | { kind: 'day'; ts: number }
-  | { kind: 'msg'; msg: Msg; first: boolean; ts: number }
+type MsgRow = { kind: 'msg'; msg: Msg; first: boolean; last: boolean; ts: number }
+export type Row = { kind: 'day'; ts: number } | MsgRow
 
-/** Interleaves day separators; `first` marks the first bubble of a same-author run within a day. */
+/** Interleaves day separators; `first`/`last` mark the ends of a same-author run within a day. */
 export function buildRows(msgs: readonly Msg[]): Row[] {
   const rows: Row[] = []
   let prevDay = ''
-  let prev: Msg | null = null
+  let prev: MsgRow | null = null
   for (const msg of msgs) {
     const d = dayKey(msg.ts)
     if (d !== prevDay) {
@@ -17,9 +16,11 @@ export function buildRows(msgs: readonly Msg[]): Row[] {
       prevDay = d
       prev = null
     }
-    const first = !prev || prev.mine !== msg.mine || prev.name !== msg.name
-    rows.push({ kind: 'msg', msg, first, ts: msg.ts })
-    prev = msg
+    const first = !prev || prev.msg.mine !== msg.mine || prev.msg.name !== msg.name
+    if (prev && !first) prev.last = false
+    const row: MsgRow = { kind: 'msg', msg, first, last: true, ts: msg.ts }
+    rows.push(row)
+    prev = row
   }
   return rows
 }

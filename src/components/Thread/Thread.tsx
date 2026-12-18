@@ -90,10 +90,10 @@ function ThreadRow({ index, style, ariaAttributes, rows, overrides, editingId, f
   const edited = overrides.get(m.id)
   const text = edited ?? m.text
   return (
-    <div style={style} {...ariaAttributes} className={cx(styles.row, m.mine && styles.mine, r.first && styles.first)}>
+    <div style={style} {...ariaAttributes} className={cx(styles.row, m.mine && styles.mine, r.first && styles.first, r.last && styles.last)}>
       {r.first && <div className={styles.author}>{m.mine ? 'You' : m.name}</div>}
       <div
-        className={cx(styles.bubble, focusId === m.id && styles.focused)}
+        className={cx(styles.bubble, focusId === m.id && styles.focused, editingId === m.id && styles.editing)}
         onDoubleClick={() => setEditingId(m.id)}
         title="Double-click to edit"
       >
@@ -155,10 +155,6 @@ export function Thread({ name, msgs, overrides, draft, onDraft, onEdit, focus }:
   const showSticky = top?.kind === 'msg' && rows[topIndex + 1]?.kind !== 'day'
   return (
     <section className={styles.thread} aria-label={`Conversation with ${name}`}>
-      <header className={styles.header}>
-        <span className={styles.title}>{name}</span>
-        <span className={styles.sub}>{msgs.length.toLocaleString()} messages</span>
-      </header>
       <div className={styles.body}>
         {rows.length ? (
           <List
@@ -177,28 +173,37 @@ export function Thread({ name, msgs, overrides, draft, onDraft, onEdit, focus }:
         )}
         {showSticky && (
           <div className={styles.sticky} aria-hidden>
-            <span className={styles.day}>{fmtDay(top.ts)}</span>
+            <span className={styles.stickyLabel}>{fmtDay(top.ts)}</span>
           </div>
         )}
         {!atBottom && rows.length > 0 && (
           <button
             className={styles.pill}
-            onClick={() => listRef.current?.scrollToRow({ index: rows.length - 1, align: 'end', behavior: 'smooth' })}
+            onClick={() =>
+              listRef.current?.scrollToRow({
+                index: rows.length - 1,
+                align: 'end',
+                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              })
+            }
           >
-            Jump to latest ↓
+            Jump to latest
+            <svg viewBox="0 0 20 20" width="12" height="12" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 4v12m0 0-5-5m5 5 5-5" />
+            </svg>
           </button>
         )}
       </div>
       <footer className={styles.composer}>
         <textarea
           className={styles.draft}
-          rows={2}
-          placeholder={`Draft to ${name}. Saved on this device, never sent.`}
+          rows={1}
+          placeholder={`Draft to ${name}`}
           aria-label={`Draft to ${name}`}
           value={draft}
           onChange={(e) => onDraft(e.target.value)}
         />
-        <span className={styles.hint}>{draft ? 'Draft saved locally' : 'Nothing is sent'}</span>
+        <span className={styles.hint}>{draft ? 'Saved on this device' : 'Drafts are never sent'}</span>
       </footer>
     </section>
   )

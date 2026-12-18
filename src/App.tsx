@@ -4,7 +4,7 @@ import { DropZone } from './components/DropZone/DropZone'
 import { SearchResults } from './components/SearchResults/SearchResults'
 import { Sidebar, type Contact } from './components/Sidebar/Sidebar'
 import { Thread, type Focus } from './components/Thread/Thread'
-import { TopBar } from './components/TopBar/TopBar'
+import { SearchField, Toolbar, TrafficLights } from './components/Toolbar/Toolbar'
 import * as db from './lib/db.ts'
 import { rangeBounds } from './lib/format.ts'
 import { lineChunks, parseLine, toJsonl } from './lib/parse.ts'
@@ -14,6 +14,7 @@ import type { Msg } from './lib/types.ts'
 
 type Progress = { file: string; lines: number; skipped: number }
 type Theme = 'dark' | 'light'
+type Notice = { title: string; body: string; error?: boolean }
 
 const BATCH = 2000
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -23,7 +24,8 @@ export function App() {
   const [byContact, setByContact] = useState<Map<string, Msg[]>>(new Map())
   const [booted, setBooted] = useState(false)
   const [progress, setProgress] = useState<Progress | null>(null)
-  const [banner, setBanner] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
+  const [zoomed, setZoomed] = useState(false)
   const [overrides, setOverrides] = useState<Map<string, string>>(new Map())
   const [drafts, setDrafts] = useState<Map<string, string>>(new Map())
   const [selected, setSelected] = useState(() => localStorage.getItem('cv.selected'))
@@ -35,7 +37,13 @@ export function App() {
   const [focus, setFocus] = useState<Focus | null>(null)
   const [dragging, setDragging] = useState(false)
   const searchRef = useRef<HTMLInputElement>(null)
-  const fail = (e: unknown) => setBanner(`Error: ${errText(e)}`)
+  const fail = (e: unknown) => setNotice({ title: 'Something went wrong', body: errText(e), error: true })
+
+  useEffect(() => {
+    if (!notice || notice.error) return
+    const t = setTimeout(() => setNotice(null), 6000)
+    return () => clearTimeout(t)
+  }, [notice])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -52,7 +60,7 @@ export function App() {
         setBooted(true)
       },
       (e: unknown) => {
-        setBanner(`Error: could not open local storage: ${errText(e)}`)
+        setNotice({ title: 'Couldn’t open saved messages', body: errText(e), error: true })
         setBooted(true)
       },
     )
@@ -119,7 +127,7 @@ export function App() {
     if (!files.length || progress) return
     const p: Progress = { file: '', lines: 0, skipped: 0 }
     const fresh: Msg[] = []
-    setBanner(null)
+    setNotice(null)
     setProgress({ ...p })
     try {
       for (const file of files) {
@@ -142,10 +150,12 @@ export function App() {
         }
         await flush()
       }
-      setBanner(
-        `Imported ${p.lines.toLocaleString()} lines from ${files.length} ${files.length === 1 ? 'file' : 'files'}` +
-          (p.skipped ? `, skipped ${p.skipped.toLocaleString()} invalid` : ''),
-      )
+      setNotice({
+        title: 'Import finished',
+        body:
+          `${p.lines.toLocaleString()} lines from ${files.length} ${files.length === 1 ? 'file' : 'files'}` +
+          (p.skipped ? `. ${p.skipped.toLocaleString()} invalid lines were skipped.` : '.'),
+      })
     } catch (e) {
       fail(e)
     } finally {
@@ -195,44 +205,21 @@ export function App() {
 
   return (
     <div
-      className={styles.app}
+      className={`${styles.desktop} ${zoomed ? styles.zoomed : ''}`}
       onDragOver={onDragOver}
       onDragLeave={(e) => e.relatedTarget === null && setDragging(false)}
       onDrop={onDrop}
     >
-      <TopBar
-        searchRef={searchRef}
-        query={query}
-        onQuery={setQuery}
-        from={from}
-        to={to}
-        onRange={(f, t) => {
-          setFrom(f)
-          setTo(t)
-        }}
-        contactFilter={contactFilter}
-        onContactFilter={setContactFilter}
-        onImport={(files) => void importFiles(files)}
-        onExport={current && thread.length ? exportView : null}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      />
-      {banner && (
-        <div className={styles.banner} role="status">
-          <span>{banner}</span>
-          <button onClick={() => setBanner(null)} aria-label="Dismiss">
-            ✕
-          </button>
-        </div>
-      )}
-      {!booted ? (
-        <p className={styles.center}>Loading saved messages…</p>
-      ) : byContact.size === 0 ? (
-        <DropZone onFiles={(files) => void importFiles(files)} />
-      ) : (
-        <main className={styles.main}>
-          <aside className={styles.side}>
-            {results ? (
+      <div className={styles.window}>
+        <aside className={styles.sidebar}>
+          <div className={styles.titlebar}>
+            <TrafficLights zoomed={zoomed} onZoom={() => setZoomed((z) => !z)} />
+          </div>
+          <div className={styles.searchRow}>
+            <SearchField searchRef={searchRef} query={query} onQuery={setQuery} />
+          </div>
+          <div className={styles.sideBody}>
+            {!booted ? null : results ? (
               <SearchResults
                 hits={results.hits}
                 total={results.total}
@@ -243,36 +230,79 @@ export function App() {
                   if (id) setFocus({ id })
                 }}
               />
-            ) : (
+            ) : byContact.size ? (
               <Sidebar contacts={contacts} current={current} overrides={overrides} onSelect={select} />
+            ) : (
+              <p className={styles.quiet}>No conversations yet</p>
             )}
-          </aside>
-          {current ? (
-            <Thread
-              key={current}
-              name={current}
-              msgs={thread}
-              overrides={overrides}
-              draft={drafts.get(current) ?? ''}
-              onDraft={(text) => saveDraft(current, text)}
-              onEdit={saveEdit}
-              focus={focus}
-            />
-          ) : (
-            <p className={styles.center}>Select a conversation</p>
-          )}
-        </main>
-      )}
-      {progress && (
-        <div className={styles.overlay} role="status" aria-live="polite">
-          <div className={styles.card}>
-            <div className={styles.spinner} />
-            <div>Importing {progress.file}</div>
-            <div className={styles.counter}>{progress.lines.toLocaleString()} lines</div>
           </div>
+        </aside>
+        <section className={styles.content}>
+          <Toolbar
+            title={current ?? 'Chats'}
+            subtitle={current ? `${thread.length.toLocaleString()} ${thread.length === 1 ? 'message' : 'messages'}` : ''}
+            from={from}
+            to={to}
+            onRange={(f, t) => {
+              setFrom(f)
+              setTo(t)
+            }}
+            contactFilter={contactFilter}
+            onContactFilter={setContactFilter}
+            onImport={(files) => void importFiles(files)}
+            onExport={current && thread.length ? exportView : null}
+            theme={theme}
+            onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          />
+          <div className={styles.contentBody}>
+            {!booted ? (
+              <p className={styles.quiet}>Opening saved messages…</p>
+            ) : byContact.size === 0 ? (
+              <DropZone onFiles={(files) => void importFiles(files)} />
+            ) : current ? (
+              <Thread
+                key={current}
+                name={current}
+                msgs={thread}
+                overrides={overrides}
+                draft={drafts.get(current) ?? ''}
+                onDraft={(text) => saveDraft(current, text)}
+                onEdit={saveEdit}
+                focus={focus}
+              />
+            ) : (
+              <p className={styles.quiet}>Select a conversation</p>
+            )}
+          </div>
+          {progress && (
+            <>
+              <div className={styles.scrim} />
+              <div className={styles.sheet} role="status" aria-live="polite">
+                <div className={styles.spinner} />
+                <div className={styles.sheetTitle}>Importing {progress.file}</div>
+                <div className={styles.counter}>{progress.lines.toLocaleString()}</div>
+                <div className={styles.unit}>lines read</div>
+              </div>
+            </>
+          )}
+        </section>
+        {dragging && !progress && (
+          <div className={styles.dropTarget}>
+            <span className={styles.dropLabel}>Drop to import</span>
+          </div>
+        )}
+      </div>
+      {notice && (
+        <div className={`${styles.notice} ${notice.error ? styles.noticeError : ''}`} role={notice.error ? 'alert' : 'status'}>
+          <div className={styles.noticeText}>
+            <span className={styles.noticeTitle}>{notice.title}</span>
+            <span className={styles.noticeBody}>{notice.body}</span>
+          </div>
+          <button className={styles.noticeClose} onClick={() => setNotice(null)} aria-label="Dismiss">
+            ✕
+          </button>
         </div>
       )}
-      {dragging && !progress && <div className={styles.overlay}>Drop .jsonl files to import</div>}
     </div>
   )
 }
