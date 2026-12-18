@@ -209,6 +209,8 @@
 }
 
 .stickyLabel {
+  /* it floats over bubbles, so translucency made both unreadable */
+  background: var(--window);
   padding: 3px 10px;
   font-size: 11px;
   font-weight: 600;

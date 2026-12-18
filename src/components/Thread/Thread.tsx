@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type UIEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react'
 import { List, useDynamicRowHeight, useListRef, type RowComponentProps } from 'react-window'
 import { fmtDay, fmtTime } from '../../lib/format.ts'
 import { buildRows, type Row } from '../../lib/rows.ts'
@@ -55,14 +55,21 @@ function EditBox({ initial, onDone }: { initial: string; onDone: (text: string |
     finished.current = true
     onDone(text)
   }
+  const ref = useRef<HTMLTextAreaElement>(null)
+  // autoFocus fires before the value is in place, leaving the caret at the start; focus once mounted instead.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(el.value.length, el.value.length)
+  }, [])
   return (
     <textarea
+      ref={ref}
       className={styles.edit}
-      autoFocus
       aria-label="Edit message"
       value={value}
       onChange={(e) => setValue(e.target.value)}
-      onFocus={(e) => e.currentTarget.setSelectionRange(value.length, value.length)}
       onBlur={() => finish(value)}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
