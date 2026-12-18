@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { buildRows, groupByContact, inRange } from './rows.ts'
+import type { Msg } from './types.ts'
+
+const msg = (name: string, mine: boolean, at: string): Msg => ({ id: at + name, name, mine, at, text: '', ts: Date.parse(at) })
+
+// Noon UTC keeps every message on the same local calendar day in any timezone within ±11h.
+const a = msg('Ana', false, '2024-03-01T12:00:00Z')
+const b = msg('Ana', false, '2024-03-01T12:01:00Z')
+const c = msg('Ana', true, '2024-03-01T12:02:00Z')
+const d = msg('Ana', true, '2024-03-02T12:00:00Z')
+
+test('buildRows inserts day separators and marks run starts', () => {
+  const rows = buildRows([a, b, c, d])
+  assert.deepEqual(
+    rows.map((r) => (r.kind === 'day' ? 'day' : r.first ? 'first' : 'cont')),
+    ['day', 'first', 'cont', 'first', 'day', 'first'],
+  )
+})
+
+test('groupByContact sorts by time; inRange slices half-open', () => {
+  const g = groupByContact([d, b, a, c])
+  const list = g.get('Ana')
+  assert.ok(list)
+  assert.deepEqual(list, [a, b, c, d])
+  assert.deepEqual(inRange(list, b.ts, d.ts), [b, c])
+  assert.equal(inRange(list, -Infinity, Infinity), list)
+})
