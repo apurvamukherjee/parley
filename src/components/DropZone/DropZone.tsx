@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import styles from './DropZone.module.css'
+import { FILE_ACCEPT } from '../../lib/accept.ts'
 
 export function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -18,7 +19,7 @@ export function DropZone({ onFiles }: { onFiles: (files: File[]) => void }) {
           ref={ref}
           type="file"
           multiple
-          accept=".jsonl,.ndjson,.json,.txt"
+          accept={FILE_ACCEPT}
           hidden
           onChange={(e) => {
             onFiles([...(e.currentTarget.files ?? [])])
